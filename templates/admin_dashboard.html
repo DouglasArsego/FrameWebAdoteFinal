@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+  
+  <!-- Header do Painel -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3">
+    <div>
+      <h2 class="fw-extrabold text-dark mb-1">
+        <i class="bi bi-shield-fill text-danger me-2"></i>Área Administrativa
+      </h2>
+      <p class="text-muted mb-0">Gerencie o cadastro dos cãezinhos disponíveis para adoção.</p>
+    </div>
+    <a href="{% url 'dog_create' %}" class="btn btn-custom px-4 py-3 fw-bold d-flex align-items-center gap-2 shadow-sm text-decoration-none">
+      <i class="bi bi-plus-circle-fill fs-5"></i> Cadastrar Novo Cachorro
+    </a>
+  </div>
+
+  <!-- Exibição de Mensagens (Success/Error) do Django -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show border-0 shadow-sm rounded-4 py-3 mb-4" role="alert">
+        <i class="bi {% if message.tags == 'error' or message.tags == 'danger' %}bi-exclamation-triangle-fill text-danger{% else %}bi-check-circle-fill text-success{% endif %} me-2 fs-5"></i>
+        {{ message }}
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Cards de Métricas -->
+  <div class="row g-4 mb-5">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-secondary fw-semibold fs-7 uppercase">Total de Cães</span>
+          <div class="bg-primary bg-opacity-10 p-2 rounded-3 text-primary">
+            <i class="bi bi-dog fs-4"></i>
+          </div>
+        </div>
+        <h3 class="fw-extrabold text-dark mb-1">{{ stats.total }}</h3>
+        <span class="text-muted fs-7">{{ stats.males }} Machos • {{ stats.females }} Fêmeas</span>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-secondary fw-semibold fs-7 uppercase">Vacinados</span>
+          <div class="bg-success bg-opacity-10 p-2 rounded-3 text-success">
+            <i class="bi bi-shield-check fs-4"></i>
+          </div>
+        </div>
+        <h3 class="fw-extrabold text-dark mb-1">{{ stats.vaccinated }}</h3>
+        <span class="text-muted fs-7">
+          {{ stats.pct_vaccinated }}% do total
+        </span>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-secondary fw-semibold fs-7 uppercase">Castrados</span>
+          <div class="bg-info bg-opacity-10 p-2 rounded-3 text-info">
+            <i class="bi bi-scissors fs-4"></i>
+          </div>
+        </div>
+        <h3 class="fw-extrabold text-dark mb-1">{{ stats.neutered }}</h3>
+        <span class="text-muted fs-7">
+          {{ stats.pct_neutered }}% do total
+        </span>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-secondary fw-semibold fs-7 uppercase">Status Banco</span>
+          <div class="p-2 rounded-3 {% if is_offline %}bg-warning bg-opacity-10 text-warning{% else %}bg-success bg-opacity-10 text-success{% endif %}">
+            <i class="bi {% if is_offline %}bi-database-fill-exclamation{% else %}bi-database-fill-check{% endif %} fs-4"></i>
+          </div>
+        </div>
+        <h3 class="fw-extrabold mb-1 {% if is_offline %}text-warning{% else %}text-success{% endif %}">
+          {% if is_offline %}SQLite{% else %}MySQL{% endif %}
+        </h3>
+        <span class="text-muted fs-7">
+          {% if is_offline %}XAMPP Offline (Fallback){% else %}Conectado via XAMPP{% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela de Gerenciamento -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="p-4 border-bottom bg-light d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+      <h5 class="fw-bold text-dark mb-0">Cães Cadastrados</h5>
+      
+      <!-- Barra de Busca Rápida -->
+      <div class="position-relative" style="max-width: 300px;">
+        <input 
+          type="text" 
+          id="table-search"
+          placeholder="Buscar por nome, raça..." 
+          class="form-control rounded-pill ps-4 pe-5 border shadow-none"
+        />
+        <i class="bi bi-search position-absolute end-0 top-50 translate-middle-y me-3 text-secondary"></i>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 table-hover" id="dogs-table">
+        <thead class="table-light">
+          <tr class="text-secondary fs-7 text-uppercase fw-bold">
+            <th class="ps-4">Foto</th>
+            <th>Nome</th>
+            <th>Raça</th>
+            <th>Idade / Porte</th>
+            <th>Gênero</th>
+            <th>Saúde</th>
+            <th class="pe-4 text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dog in dogs %}
+            <tr class="table-row-dog">
+              <td class="ps-4">
+                <div class="rounded-3 overflow-hidden shadow-sm" style="width: 60px; height: 60px;">
+                  <img 
+                    src="{{ dog.get_image_url }}" 
+                    alt="{{ dog.name }}" 
+                    class="w-100 h-100 object-fit-cover" 
+                  />
+                </div>
+              </td>
+              <td>
+                <span class="fw-bold text-dark fs-6 dog-name-cell">{{ dog.name }}</span>
+              </td>
+              <td>
+                <span class="text-secondary dog-breed-cell">{{ dog.breed }}</span>
+              </td>
+              <td>
+                <div class="d-flex flex-column">
+                  <span class="fw-semibold text-dark fs-7">{{ dog.age }}</span>
+                  <span class="text-muted fs-7">Porte {{ dog.size }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="badge {% if dog.gender == 'Macho' %}bg-primary bg-opacity-10 text-primary{% else %}bg-danger bg-opacity-10 text-danger{% endif %} px-3 py-2 rounded-pill fs-7 fw-semibold">
+                  <i class="bi {% if dog.gender == 'Macho' %}bi-gender-male{% else %}bi-gender-female{% endif %} me-1"></i>
+                  {{ dog.gender }}
+                </span>
+              </td>
+              <td>
+                <div class="d-flex flex-column gap-1">
+                  <span class="fs-7">
+                    {% if dog.vaccinated %}
+                      <span class="text-success"><i class="bi bi-shield-check me-1"></i>Vacinado</span>
+                    {% else %}
+                      <span class="text-muted"><i class="bi bi-shield me-1"></i>Não Vacinado</span>
+                    {% endif %}
+                  </span>
+                  <span class="fs-7">
+                    {% if dog.neutered %}
+                      <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Castrado</span>
+                    {% else %}
+                      <span class="text-muted"><i class="bi bi-circle me-1"></i>Não Castrado</span>
+                    {% endif %}
+                  </span>
+                </div>
+              </td>
+              <td class="pe-4 text-end">
+                <div class="d-inline-flex gap-2">
+                  <a 
+                    href="{% url 'dog_update' dog.pk %}"
+                    class="btn btn-sm btn-outline-custom d-flex align-items-center gap-1 py-2 px-3 rounded-3 text-decoration-none"
+                    title="Editar cadastro"
+                  >
+                    <i class="bi bi-pencil-square"></i> Editar
+                  </a>
+                  <a 
+                    href="{% url 'dog_delete' dog.pk %}"
+                    onclick="return confirm('Tem certeza que deseja excluir o perfil de &quot;{{ dog.name }}&quot;?');"
+                    class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 py-2 px-3 rounded-3 text-decoration-none"
+                    title="Excluir cadastro"
+                  >
+                    <i class="bi bi-trash3-fill"></i> Excluir
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="bi bi-folder2-open fs-1 d-block mb-3 text-secondary"></i>
+                Nenhum cão cadastrado.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Script de Busca Instantânea para a Tabela -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('table-search');
+    const rows = document.querySelectorAll('.table-row-dog');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function(e) {
+        const query = e.target.value.toLowerCase();
+        
+        rows.forEach(row => {
+          const name = row.querySelector('.dog-name-cell').textContent.toLowerCase();
+          const breed = row.querySelector('.dog-breed-cell').textContent.toLowerCase();
+          
+          if (name.includes(query) || breed.includes(query)) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- inputs de rádio para os filtros via CSS puro (devem ficar antes do conteúdo que será filtrado) -->
+<input type="radio" id="size-all" name="size-filter" checked class="d-none" />
+<input type="radio" id="size-pequeno" name="size-filter" class="d-none" />
+<input type="radio" id="size-medio" name="size-filter" class="d-none" />
+<input type="radio" id="size-grande" name="size-filter" class="d-none" />
+
+<input type="radio" id="gender-all" name="gender-filter" checked class="d-none" />
+<input type="radio" id="gender-macho" name="gender-filter" class="d-none" />
+<input type="radio" id="gender-femea" name="gender-filter" class="d-none" />
+
+<input type="radio" id="age-all" name="age-filter" checked class="d-none" />
+<input type="radio" id="age-filhote" name="age-filter" class="d-none" />
+<input type="radio" id="age-adulto" name="age-filter" class="d-none" />
+
+<!-- Hero Section -->
+<section class="hero-section text-center text-white py-5 d-flex align-items-center position-relative">
+  <div class="container py-5 z-2 position-relative">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <span class="badge bg-danger bg-opacity-25 text-danger px-3 py-2 rounded-pill fw-bold mb-3 border border-danger border-opacity-25 fs-7 animate-pulse">
+          <i class="bi bi-heart-pulse-fill me-1"></i> Adoção Consciente
+        </span>
+        <h1 class="hero-title fw-extrabold mb-3">Encontre Seu Novo <br><span class="text-gradient">Melhor Amigo</span></h1>
+        <p class="hero-subtitle mb-4 text-white-50">Milhares de cãezinhos amorosos estão esperando por um lar. Adote um amigo hoje e transforme a vida de um animal de estimação.</p>
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+          <a class="btn btn-custom px-5 py-3 fw-bold rounded-pill shadow-lg text-decoration-none" href="#dogs-section">
+            <i class="bi bi-heart-fill me-2 animate-pulse"></i> Quero Adotar
+          </a>
+          <a class="btn btn-outline-light px-5 py-3 fw-bold rounded-pill shadow-sm text-decoration-none" href="{% url 'admin_dashboard' %}">
+            <i class="bi bi-shield-lock-fill me-2"></i> Painel Administrativo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Banner de Modo Offline -->
+{% if is_offline %}
+<div class="container mt-4">
+  <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm rounded-4 d-flex align-items-center gap-3 py-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-3 text-warning"></i>
+    <div>
+      <strong class="d-block">Modo de Demonstração Offline Ativo</strong>
+      O MySQL no XAMPP está offline ou indisponível. 
+      O Django está executando em modo de contingência usando um banco de dados **SQLite local** (`db.sqlite3`).
+    </div>
+    <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+{% endif %}
+
+<!-- Seção de Filtros -->
+<section class="filter-section py-4" id="dogs-section">
+  <div class="container">
+    <div class="card filter-card border-0 p-4 rounded-4 shadow-sm">
+      <h5 class="fw-bold text-dark mb-3"><i class="bi bi-funnel-fill text-danger me-2 animate-pulse"></i>Filtros de Busca</h5>
+      <div class="row g-3">
+        <!-- Porte -->
+        <div class="col-12 col-md-4">
+          <span class="fw-semibold text-secondary d-block mb-2 fs-7">
+            <i class="bi bi-rulers me-1 text-muted"></i> Porte
+          </span>
+          <div class="d-flex flex-wrap gap-2">
+            <label for="size-all" class="filter-label size-all-label">Todos</label>
+            <label for="size-pequeno" class="filter-label size-pequeno-label">Pequeno</label>
+            <label for="size-medio" class="filter-label size-medio-label">Médio</label>
+            <label for="size-grande" class="filter-label size-grande-label">Grande</label>
+          </div>
+        </div>
+
+        <!-- Gênero -->
+        <div class="col-12 col-md-4">
+          <span class="fw-semibold text-secondary d-block mb-2 fs-7">
+            <i class="bi bi-gender-ambiguous me-1 text-muted"></i> Gênero
+          </span>
+          <div class="d-flex flex-wrap gap-2">
+            <label for="gender-all" class="filter-label gender-all-label">Todos</label>
+            <label for="gender-macho" class="filter-label gender-macho-label">Macho</label>
+            <label for="gender-femea" class="filter-label gender-femea-label">Fêmea</label>
+          </div>
+        </div>
+
+        <!-- Idade -->
+        <div class="col-12 col-md-4">
+          <span class="fw-semibold text-secondary d-block mb-2 fs-7">
+            <i class="bi bi-calendar-event me-1 text-muted"></i> Idade
+          </span>
+          <div class="d-flex flex-wrap gap-2">
+            <label for="age-all" class="filter-label age-all-label">Todos</label>
+            <label for="age-filhote" class="filter-label age-filhote-label">Filhotes</label>
+            <label for="age-adulto" class="filter-label age-adulto-label">Adultos</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lista de Cães -->
+<section class="dogs-list-section py-5">
+  <div class="container">
+    <div class="row g-4" id="dogs-container">
+      {% for dog in dogs %}
+        <!-- Card do Cão -->
+        <div class="col-12 col-md-6 col-xl-3 d-flex dog-card-container {{ dog.get_size_class }} {{ dog.get_gender_class }} {{ dog.get_age_class }}">
+          <div class="card dog-card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative d-flex flex-column w-100">
+            <div class="dog-img-container position-relative">
+              <img src="{{ dog.get_image_url }}" alt="Cachorro {{ dog.name }}" class="dog-img w-100 object-fit-cover" />
+              <div class="position-absolute top-0 end-0 m-3 badge bg-white text-dark shadow-sm px-3 py-2 rounded-pill fs-6 fw-bold">
+                <i class="bi bi-gender-ambiguous text-danger me-1"></i> {{ dog.gender }}
+              </div>
+            </div>
+            
+            <div class="card-body p-4 d-flex flex-column justify-content-between flex-grow-1">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h4 class="card-title fw-extrabold text-dark mb-0">{{ dog.name }}</h4>
+                  <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill fs-7 fw-bold">{{ dog.age }}</span>
+                </div>
+                <p class="text-secondary fw-semibold mb-3 fs-7"><i class="bi bi-tag-fill text-danger me-1"></i>{{ dog.breed }}</p>
+                
+                <!-- Temperamentos -->
+                <div class="d-flex flex-wrap gap-1 mb-4">
+                  {% for temp in dog.get_temperament_list %}
+                    <span class="badge bg-light text-secondary border border-light-subtle rounded-pill px-3 py-2 fs-8 fw-semibold">{{ temp }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+              
+              <a href="#dog-{{ dog.id }}" class="btn btn-outline-custom w-100 py-3 fw-bold rounded-pill text-decoration-none">
+                <i class="bi bi-info-circle-fill me-2"></i> Ver Perfil Completo
+              </a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+          <i class="bi bi-folder-x fs-1 d-block mb-3"></i>
+          Nenhum cão cadastrado ainda.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Modais de Perfil Ocultos (CSS target) -->
+{% for dog in dogs %}
+  <div class="dog-profile-modal" id="dog-{{ dog.id }}" role="dialog" aria-modal="true">
+    <a href="#/" class="modal-backdrop-link" aria-label="Fechar Modal"></a>
+    
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content shadow-lg border-0 overflow-hidden text-white">
+        <div class="modal-header border-0 p-4 position-relative">
+          <h4 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0">
+            <i class="bi bi-heart-pulse-fill fs-3 text-danger animate-pulse"></i> Perfil de {{ dog.name }}
+          </h4>
+          <a href="#/" class="btn-close btn-close-white shadow-none position-absolute top-50 end-0 translate-middle-y me-4" aria-label="Close"></a>
+        </div>
+        
+        <div class="modal-body p-4 p-md-5">
+          <div class="row g-4 align-items-center">
+            <!-- Imagem do cão -->
+            <div class="col-12 col-md-5 text-center">
+              <div class="rounded-4 overflow-hidden mb-3 shadow-sm dog-profile-img-container" style="height: 250px;">
+                <img src="{{ dog.get_image_url }}" alt="{{ dog.name }}" class="w-100 h-100 object-fit-cover" />
+              </div>
+              <h4 class="fw-bold mb-1 text-white">{{ dog.name }}</h4>
+              <p class="text-white-50 mb-2">
+                <i class="bi bi-tag-fill text-danger me-1"></i>{{ dog.breed }}
+              </p>
+              <span class="badge bg-white text-dark px-3 py-2 rounded-pill fs-7 fw-bold shadow-sm">
+                {{ dog.gender }} • {{ dog.age }}
+              </span>
+            </div>
+            
+            <!-- Detalhes do cão -->
+            <div class="col-12 col-md-7 border-start border-white border-opacity-10 ps-md-4">
+              <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-blockquote-left text-danger"></i> Minha História
+              </h5>
+              <p class="text-white-50 leading-relaxed mb-4" style="text-align: justify;">
+                {{ dog.description }}
+              </p>
+              
+              <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-tags-fill text-danger"></i> Temperamentos
+              </h5>
+              <div class="d-flex flex-wrap gap-2 mb-4">
+                {% for temp in dog.get_temperament_list %}
+                  <span class="badge bg-white bg-opacity-10 border border-white border-opacity-10 px-3 py-2 rounded-pill fs-8 fw-semibold text-white">
+                    {{ temp }}
+                  </span>
+                {% endfor %}
+              </div>
+              
+              <div class="profile-care-box p-3 rounded-4 mb-4">
+                <div class="row text-center">
+                  <div class="col-6 border-end border-white border-opacity-10">
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                      {% if dog.vaccinated %}
+                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                      {% else %}
+                        <i class="bi bi-x-circle-fill text-white-50 fs-5"></i>
+                      {% endif %}
+                      <span class="fs-7 fw-medium text-white">Vacinação em dia</span>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                      {% if dog.neutered %}
+                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                      {% else %}
+                        <i class="bi bi-x-circle-fill text-white-50 fs-5"></i>
+                      {% endif %}
+                      <span class="fs-7 fw-medium text-white">Castrado(a)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="d-flex gap-3 justify-content-end">
+                <a href="#/" class="btn btn-outline-light px-4 py-2 fw-semibold rounded-3 text-decoration-none">
+                  Voltar
+                </a>
+                <a
+                  href="https://wa.me/5511999999999?text=Olá,%20tenho%20interesse%20em%20adotar%20o%20{{ dog.name }}!"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-custom px-5 py-2 fw-bold rounded-3 text-decoration-none d-inline-flex align-items-center gap-2 shadow-sm border-0"
+                >
+                  <i class="bi bi-whatsapp"></i> Quero Adotar
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+
+{% endblock %}

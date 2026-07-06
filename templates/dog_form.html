@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      
+      <!-- Back Button -->
+      <a href="{% url 'admin_dashboard' %}" class="btn btn-sm btn-outline-secondary mb-4 rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i> Voltar ao Painel
+      </a>
+
+      <!-- Card do Formulário -->
+      <div class="card shadow-lg border-0 rounded-4 overflow-hidden bg-white">
+        
+        <!-- Header -->
+        <div class="card-header border-0 bg-dark text-white p-4 d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">
+            <i class="bi {% if dog %}bi-pencil-square{% else %}bi-plus-circle-fill{% endif %} text-danger me-2"></i>
+            {{ action }} Cachorro
+          </h5>
+          <span class="badge bg-danger bg-opacity-25 text-danger px-3 py-2 rounded-pill fw-bold border border-danger border-opacity-25 fs-8">
+            Área Restrita
+          </span>
+        </div>
+
+        <!-- Corpo do Formulário -->
+        <form method="POST" enctype="multipart/form-data" class="p-4 p-md-5">
+          {% csrf_token %}
+
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-danger border-0 shadow-sm rounded-3 py-2 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <div class="row g-4">
+            
+            <!-- Nome -->
+            <div class="col-12 col-md-6">
+              <label for="{{ form.name.id_for_label }}" class="form-label fw-bold text-dark fs-7 mb-1">Nome do Cão *</label>
+              {{ form.name }}
+              {% if form.name.errors %}
+                <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Raça -->
+            <div class="col-12 col-md-6">
+              <label for="{{ form.breed.id_for_label }}" class="form-label fw-bold text-dark fs-7 mb-1">Raça *</label>
+              {{ form.breed }}
+              {% if form.breed.errors %}
+                <div class="text-danger small mt-1">{{ form.breed.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Idade -->
+            <div class="col-12 col-md-4">
+              <label for="{{ form.age.id_for_label }}" class="form-label fw-bold text-dark fs-7 mb-1">Idade *</label>
+              {{ form.age }}
+              {% if form.age.errors %}
+                <div class="text-danger small mt-1">{{ form.age.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Gênero -->
+            <div class="col-12 col-md-4">
+              <label for="{{ form.gender.id_for_label }}" class="form-label fw-bold text-dark fs-7 mb-1">Gênero *</label>
+              {{ form.gender }}
+              {% if form.gender.errors %}
+                <div class="text-danger small mt-1">{{ form.gender.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Porte -->
+            <div class="col-12 col-md-4">
+              <label for="{{ form.size.id_for_label }}" class="form-label fw-bold text-dark fs-7 mb-1">Porte *</label>
+              {{ form.size }}
+              {% if form.size.errors %}
+                <div class="text-danger small mt-1">{{ form.size.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Imagem e Uploads -->
+            <div class="col-12">
+              <div class="card p-3 bg-light border border-dashed rounded-3">
+                <label class="form-label fw-bold text-dark fs-7 mb-2 d-block">Foto do Cãozinho *</label>
+                
+                {% if dog and dog.image %}
+                  <div class="d-flex align-items-center gap-3 mb-3 p-2 bg-white rounded-3 border">
+                    <img src="{{ dog.image.url }}" alt="{{ dog.name }}" class="rounded object-fit-cover" style="width: 50px; height: 50px;" />
+                    <span class="fs-8 text-secondary">Foto atual armazenada no servidor</span>
+                  </div>
+                {% endif %}
+
+                <div class="row g-3 align-items-center">
+                  <div class="col-12 col-md-6">
+                    <span class="text-muted fs-8 d-block mb-1">Upload de imagem do computador:</span>
+                    {{ form.image }}
+                    {% if form.image.errors %}
+                      <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <span class="text-muted fs-8 d-block mb-1">Ou cole o link de uma imagem da internet:</span>
+                    {{ form.image_url }}
+                    {% if form.image_url.errors %}
+                      <div class="text-danger small mt-1">{{ form.image_url.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Descrição -->
+            <div class="col-12">
+              <label for="{{ form.description.id_for_label }}" class="form-label fw-bold text-dark fs-7 mb-1">Descrição / História *</label>
+              {{ form.description }}
+              {% if form.description.errors %}
+                <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Temperamentos -->
+            <div class="col-12">
+              <label for="{{ form.temperament.id_for_label }}" class="form-label fw-bold text-dark fs-7 mb-1">Temperamentos / Características *</label>
+              {{ form.temperament }}
+              <span class="form-text fs-8 text-muted d-block mt-1">Separe por vírgulas. Ex: Brincalhão, Dócil, Calmo, Inteligente</span>
+              {% if form.temperament.errors %}
+                <div class="text-danger small mt-1">{{ form.temperament.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Saúde e Cuidados -->
+            <div class="col-12">
+              <label class="form-label fw-bold text-dark fs-7 mb-2 d-block">Saúde e Cuidados</label>
+              <div class="d-flex gap-4">
+                <div class="form-check form-switch">
+                  {{ form.vaccinated }}
+                  <label class="form-check-label text-dark fs-7 cursor-pointer" for="{{ form.vaccinated.id_for_label }}">Vacinação em dia</label>
+                </div>
+
+                <div class="form-check form-switch">
+                  {{ form.neutered }}
+                  <label class="form-check-label text-dark fs-7 cursor-pointer" for="{{ form.neutered.id_for_label }}">Castrado(a)</label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Botões do Formulário -->
+          <div class="d-flex gap-3 justify-content-end mt-5 pt-3 border-top">
+            <a 
+              href="{% url 'admin_dashboard' %}"
+              class="btn btn-outline-secondary px-4 py-2 fw-semibold rounded-3 text-decoration-none"
+            >
+              Cancelar
+            </a>
+            <button 
+              type="submit"
+              class="btn btn-custom px-5 py-2 fw-bold rounded-3 shadow-sm border-0"
+            >
+              {% if dog %}Salvar Alterações{% else %}Cadastrar Cãozinho{% endif %}
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

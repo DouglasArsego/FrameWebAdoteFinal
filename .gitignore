@@ -1,0 +1,31 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Django dynamic files
+db.sqlite3
+db.sqlite3-journal
+adote-django/db.sqlite3
+adote-django/db.sqlite3-journal
+
+# Virtual Environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
