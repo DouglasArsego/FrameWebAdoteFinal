@@ -2,20 +2,21 @@
 {% load static %}
 
 {% block content %}
+<div id="index-app">
 
-<!-- inputs de rádio para os filtros via CSS puro (devem ficar antes do conteúdo que será filtrado) -->
-<input type="radio" id="size-all" name="size-filter" checked class="d-none" />
-<input type="radio" id="size-pequeno" name="size-filter" class="d-none" />
-<input type="radio" id="size-medio" name="size-filter" class="d-none" />
-<input type="radio" id="size-grande" name="size-filter" class="d-none" />
+<!-- inputs de rádio para os filtros (agora vinculados ao v-model do Vue) -->
+<input type="radio" id="size-all" name="size-filter" v-model="sizeFilter" value="all" class="d-none" />
+<input type="radio" id="size-pequeno" name="size-filter" v-model="sizeFilter" value="pequeno" class="d-none" />
+<input type="radio" id="size-medio" name="size-filter" v-model="sizeFilter" value="medio" class="d-none" />
+<input type="radio" id="size-grande" name="size-filter" v-model="sizeFilter" value="grande" class="d-none" />
 
-<input type="radio" id="gender-all" name="gender-filter" checked class="d-none" />
-<input type="radio" id="gender-macho" name="gender-filter" class="d-none" />
-<input type="radio" id="gender-femea" name="gender-filter" class="d-none" />
+<input type="radio" id="gender-all" name="gender-filter" v-model="genderFilter" value="all" class="d-none" />
+<input type="radio" id="gender-macho" name="gender-filter" v-model="genderFilter" value="macho" class="d-none" />
+<input type="radio" id="gender-femea" name="gender-filter" v-model="genderFilter" value="femea" class="d-none" />
 
-<input type="radio" id="age-all" name="age-filter" checked class="d-none" />
-<input type="radio" id="age-filhote" name="age-filter" class="d-none" />
-<input type="radio" id="age-adulto" name="age-filter" class="d-none" />
+<input type="radio" id="age-all" name="age-filter" v-model="ageFilter" value="all" class="d-none" />
+<input type="radio" id="age-filhote" name="age-filter" v-model="ageFilter" value="filhote" class="d-none" />
+<input type="radio" id="age-adulto" name="age-filter" v-model="ageFilter" value="adulto" class="d-none" />
 
 <!-- Hero Section -->
 <section class="hero-section text-center text-white py-5 d-flex align-items-center position-relative">
@@ -61,6 +62,22 @@
     <div class="card filter-card border-0 p-4 rounded-4 shadow-sm">
       <h5 class="fw-bold text-dark mb-3"><i class="bi bi-funnel-fill text-danger me-2 animate-pulse"></i>Filtros de Busca</h5>
       <div class="row g-3">
+        <!-- Busca por Nome ou Raça -->
+        <div class="col-12 col-lg-12 mb-2">
+          <span class="fw-semibold text-secondary d-block mb-2 fs-7">
+            <i class="bi bi-search me-1 text-muted"></i> Buscar por Nome ou Raça
+          </span>
+          <div class="position-relative">
+            <input 
+              type="text" 
+              v-model="searchQuery" 
+              placeholder="Digite o nome ou raça do cão..." 
+              class="form-control rounded-pill ps-4 pe-5 border shadow-none"
+              style="padding-top: 0.6rem; padding-bottom: 0.6rem;"
+            />
+            <i class="bi bi-search position-absolute end-0 top-50 translate-middle-y me-4 text-secondary"></i>
+          </div>
+        </div>
         <!-- Porte -->
         <div class="col-12 col-md-4">
           <span class="fw-semibold text-secondary d-block mb-2 fs-7">
@@ -108,7 +125,8 @@
     <div class="row g-4" id="dogs-container">
       {% for dog in dogs %}
         <!-- Card do Cão -->
-        <div class="col-12 col-md-6 col-xl-3 d-flex dog-card-container {{ dog.get_size_class }} {{ dog.get_gender_class }} {{ dog.get_age_class }}">
+        <div class="col-12 col-md-6 col-xl-3 d-flex dog-card-container {{ dog.get_size_class }} {{ dog.get_gender_class }} {{ dog.get_age_class }}"
+             v-if="shouldShow('{{ dog.get_size_class }}', '{{ dog.get_gender_class }}', '{{ dog.get_age_class }}', '{{ dog.name|escapejs }}', '{{ dog.breed|escapejs }}')">
           <div class="card dog-card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative d-flex flex-column w-100">
             <div class="dog-img-container position-relative">
               <img src="{{ dog.get_image_url }}" alt="Cachorro {{ dog.name }}" class="dog-img w-100 object-fit-cover" />
@@ -145,6 +163,15 @@
           Nenhum cão cadastrado ainda.
         </div>
       {% endfor %}
+
+      <!-- Feedback de busca vazia no Vue -->
+      {% if dogs %}
+        <div class="col-12 text-center py-5 text-muted" v-show="visibleCount === 0">
+          <i class="bi bi-search fs-1 d-block mb-3 text-secondary animate-pulse"></i>
+          <h5 class="fw-bold mb-1">Nenhum cãozinho encontrado</h5>
+          <p class="small mb-0">Tente ajustar os filtros ou a busca por nome/raça.</p>
+        </div>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -244,5 +271,75 @@
     </div>
   </div>
 {% endfor %}
+
+</div> <!-- Fim de #index-app -->
+
+<!-- Dados JSON dos Cães para o Vue (evita conflito com o Linter do JS) -->
+<script type="application/json" id="dogs-data">
+  [
+    {% for dog in dogs %}
+    {
+      "id": {{ dog.id }},
+      "name": "{{ dog.name|escapejs }}",
+      "breed": "{{ dog.breed|escapejs }}",
+      "sizeClass": "{{ dog.get_size_class }}",
+      "genderClass": "{{ dog.get_gender_class }}",
+      "ageClass": "{{ dog.get_age_class }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+</script>
+
+<!-- Script do Vue 3 para a Homepage -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const { createApp } = Vue;
+    
+    createApp({
+      data() {
+        return {
+          sizeFilter: 'all',
+          genderFilter: 'all',
+          ageFilter: 'all',
+          searchQuery: '',
+          dogs: JSON.parse(document.getElementById('dogs-data').textContent || '[]')
+        }
+      },
+      computed: {
+        visibleCount() {
+          return this.dogs.filter(dog => {
+            return this.shouldShow(dog.sizeClass, dog.genderClass, dog.ageClass, dog.name, dog.breed);
+          }).length;
+        }
+      },
+      methods: {
+        shouldShow(sizeClass, genderClass, ageClass, name, breed) {
+          // Filtrar por Porte
+          if (this.sizeFilter !== 'all' && sizeClass !== 'size-' + this.sizeFilter) {
+            return false;
+          }
+          // Filtrar por Gênero
+          if (this.genderFilter !== 'all' && genderClass !== 'gender-' + this.genderFilter) {
+            return false;
+          }
+          // Filtrar por Idade
+          if (this.ageFilter !== 'all' && ageClass !== 'age-' + this.ageFilter) {
+            return false;
+          }
+          // Filtrar por texto de Busca
+          if (this.searchQuery) {
+            const query = this.searchQuery.toLowerCase();
+            const nameMatch = name.toLowerCase().includes(query);
+            const breedMatch = breed.toLowerCase().includes(query);
+            if (!nameMatch && !breedMatch) {
+              return false;
+            }
+          }
+          return true;
+        }
+      }
+    }).mount('#index-app');
+  });
+</script>
 
 {% endblock %}

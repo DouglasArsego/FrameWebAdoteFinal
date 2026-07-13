@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block content %}
+<div id="admin-app">
 <div class="container py-5">
   
   <!-- Header do Painel -->
@@ -101,6 +102,7 @@
         <input 
           type="text" 
           id="table-search"
+          v-model="searchQuery"
           placeholder="Buscar por nome, raça..." 
           class="form-control rounded-pill ps-4 pe-5 border shadow-none"
         />
@@ -123,7 +125,7 @@
         </thead>
         <tbody>
           {% for dog in dogs %}
-            <tr class="table-row-dog">
+            <tr class="table-row-dog" v-show="shouldShow('{{ dog.name|escapejs }}', '{{ dog.breed|escapejs }}')">
               <td class="ps-4">
                 <div class="rounded-3 overflow-hidden shadow-sm" style="width: 60px; height: 60px;">
                   <img 
@@ -197,34 +199,63 @@
               </td>
             </tr>
           {% endfor %}
+
+          {% if dogs %}
+            <tr v-show="visibleCount === 0">
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="bi bi-search fs-2 d-block mb-3 text-secondary animate-pulse"></i>
+                Nenhum cão corresponde à sua busca.
+              </td>
+            </tr>
+          {% endif %}
         </tbody>
       </table>
     </div>
   </div>
 </div>
+</div> <!-- Fim de #admin-app -->
 
-<!-- Script de Busca Instantânea para a Tabela -->
+<!-- Dados JSON dos Cães para o Vue (evita conflito com o Linter do JS) -->
+<script type="application/json" id="dogs-admin-data">
+  [
+    {% for dog in dogs %}
+    {
+      "name": "{{ dog.name|escapejs }}",
+      "breed": "{{ dog.breed|escapejs }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+</script>
+
+<!-- Script do Vue 3 para o Painel Administrativo -->
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('table-search');
-    const rows = document.querySelectorAll('.table-row-dog');
+    const { createApp } = Vue;
 
-    if (searchInput) {
-      searchInput.addEventListener('input', function(e) {
-        const query = e.target.value.toLowerCase();
-        
-        rows.forEach(row => {
-          const name = row.querySelector('.dog-name-cell').textContent.toLowerCase();
-          const breed = row.querySelector('.dog-breed-cell').textContent.toLowerCase();
-          
-          if (name.includes(query) || breed.includes(query)) {
-            row.style.display = '';
-          } else {
-            row.style.display = 'none';
-          }
-        });
-      });
-    }
+    createApp({
+      data() {
+        return {
+          searchQuery: '',
+          dogs: JSON.parse(document.getElementById('dogs-admin-data').textContent || '[]')
+        }
+      },
+      computed: {
+        visibleCount() {
+          if (!this.searchQuery) return this.dogs.length;
+          const query = this.searchQuery.toLowerCase();
+          return this.dogs.filter(d => 
+            d.name.toLowerCase().includes(query) || d.breed.toLowerCase().includes(query)
+          ).length;
+        }
+      },
+      methods: {
+        shouldShow(name, breed) {
+          if (!this.searchQuery) return true;
+          const query = this.searchQuery.toLowerCase();
+          return name.toLowerCase().includes(query) || breed.toLowerCase().includes(query);
+        }
+      }
+    }).mount('#admin-app');
   });
 </script>
 {% endblock %}

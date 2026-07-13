@@ -173,7 +173,7 @@ body {
   transform: translateY(-1px);
 }
 
-/* Lógica de Ocultação de Cards pelos filtros combinados */
+/* Lógica de Ocultação de Cards pelos filtros combinados (Comentado para controle via Vue.js)
 #size-pequeno:checked ~ .dogs-list-section .dog-card-container:not(.size-pequeno),
 #size-medio:checked ~ .dogs-list-section .dog-card-container:not(.size-medio),
 #size-grande:checked ~ .dogs-list-section .dog-card-container:not(.size-grande) {
@@ -189,6 +189,7 @@ body {
 #age-adulto:checked ~ .dogs-list-section .dog-card-container:not(.age-adulto) {
   display: none !important;
 }
+*/
 
 /* Modal de Perfil - Estilos Premium com CSS e :target */
 .dog-profile-modal {
